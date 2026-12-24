@@ -1,156 +1,71 @@
-<h1 align="center">📈 Autonomous Macro-Sentiment Agentic Pipeline</h1>
+# 📈 Macro-Sentiment Agentic Pipeline
 
-<p align="center">
-  <a href="https://macro-sentiment-agentic-pipeline.streamlit.app/"><strong>Live Dashboard</strong></a> ·
-  <a href="#-quickstart--development"><strong>Quickstart</strong></a> ·
-  <a href="#-tech-stack--api-costs"><strong>Tech Stack & Costs</strong></a>
-</p>
+**[Open the live app](https://macro-sentiment-agentic-pipeline.streamlit.app/)**
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Python-3.10-blue.svg?logo=python&logoColor=white" alt="Python 3.10">
-  <img src="https://img.shields.io/badge/Framework-Streamlit-FF4B4B.svg?logo=streamlit&logoColor=white" alt="Streamlit">
-  <img src="https://img.shields.io/badge/AI-Google_Gemini-8E75B2.svg?logo=google&logoColor=white" alt="Gemini AI">
-  <img src="https://img.shields.io/badge/Infrastructure-Docker-2496ED.svg?logo=docker&logoColor=white" alt="Docker">
-  <img src="https://img.shields.io/badge/License-MIT-green.svg" alt="MIT License">
-</p>
+![Python 3.10](https://img.shields.io/badge/Python-3.10-blue.svg?logo=python&logoColor=white) ![Streamlit](https://img.shields.io/badge/Framework-Streamlit-FF4B4B.svg?logo=streamlit&logoColor=white) ![Google Gemini](https://img.shields.io/badge/AI-Google_Gemini-8E75B2.svg?logo=google&logoColor=white) ![Docker](https://img.shields.io/badge/Infrastructure-Docker-2496ED.svg?logo=docker&logoColor=white) ![MIT License](https://img.shields.io/badge/License-MIT-green.svg)
 
-> **Disclaimer:** This project is produced solely for educational and academic research purposes. Nothing in this repository constitutes investment advice, a solicitation, or a recommendation to buy, sell, or hold any security or financial instrument. Algorithmic trading carries significant financial risk. The creators are not liable for any financial losses incurred from using this simulated system.
+> **The news headlines in this project are simulated.** The code builds them from lists of words (`fetch_real_news_data` in `pipeline.py`), so the sentiment scores don't measure real news. The market data is real: daily Dow Jones and VIX figures from Yahoo Finance since January 2014.
 
-> **⚡ 100% Autonomous Paper-Trading Execution** • **🧠 Multi-Agent MoE Debate** • **📊 Offline ML Model Training** • **🐳 Docker Containerized**
+A student project by a team of three: Amjad Hanini, Brandon DaSilva and Anushree Khopkar. It's for education and research. Nothing here is investment advice, and the authors aren't liable for losses from using it.
 
-## 📖 Overview
-An autonomous, multi-agent AI pipeline that synthesizes macro volatility and NLP sentiment to predict market anomalies, orchestrate MoE analyst debates, and execute algorithmic trades.
+## What it does
 
-### 🌟 Enterprise-Grade Architecture
-* **🤖 Text-to-SQL Database Agent:** Integrates Gemini 2.5 Flash as an active query agent, allowing users to interrogate the historical SQLite database using natural language.
-* **🧠 Agentic Memory Loop:** The system permanently archives AI-generated crisis reports back into the database, allowing current agents to retrieve and learn from the conclusions of past agents during similar market regimes.
-* **📊 Offline ML Clustering & Prediction:** Utilizes Unsupervised Machine Learning (Gaussian Mixture Models) and an XGBoost/Random Forest champion model, trained offline via nightly pipelines to ensure lightning-fast UI performance.
-* **🌐 Big Data MapReduce & Stop-Word Filtering:** A custom Python MapReduce algorithm processes thousands of financial headlines to extract live "Trending Macro Themes."
-* **⚖️ 100% LLM-Driven MoE Debate:** Adversarial AI agents (Optimistic vs. Pessimistic) debate historical market context before a Lead Judge synthesizes a final verdict.
-* **💸 Autonomous Execution Webhook:** Closes the automation loop by hooking the Judge agent's verdict directly into the **Alpaca Trading API (Paper Trading)**.
+The app marks the days when the Dow fell more than 2% or the VIX closed above 30. For any of those days, Google's Gemini model argues both sides of the market and then sums up.
 
----
+- **Debate:** One Gemini call writes an optimist's view, a pessimist's view and a summary with a buy, sell or hold call. We first ran the agents as separate calls and kept hitting the free tier's rate limit. Merging them into one structured call cut API overhead about 80%.
+- **Questions in plain English:** Type a question about the market data and Gemini looks up the answer in the project's database.
+- **Market phases:** A clustering model (Gaussian Mixture) sorts days into standard trading, correction, and high fear.
+- **Anomaly model:** The better of a Random Forest and an XGBoost model, retrained every night.
+- **Themes:** A word count lists the most common words in the simulated headlines.
+- **Cause-and-effect map:** Gemini draws one for a chosen date from its general knowledge. It isn't connected to a news feed.
+- **Practice trading (optional):** A visitor can connect their own Alpaca practice account. A buy or sell call then goes there as a one-share order. No real money is involved, and the nightly job places no orders.
 
-## 🏗️ System Architecture (Medallion Data Pipeline)
+## How the data flows
 
-```mermaid
-graph TD;
-    A[Yahoo Finance / RSS News] -->|Nightly Ingestion| B(Bronze: Raw Unstructured Data);
-    B -->|MapReduce & FinBERT NLP| C(Silver: Tokenized & Scored Text);
-    C -->|GMM & XGBoost ML Training| D[(Gold: SQLite DB & Pickled Models)];
-    D -->|Model Loading & RAG| E{Gemini 2.5 Flash Mixture-of-Experts};
-    E -->|Judge Verdict| F[Alpaca Trade API Webhook];
-    E -->|Interactive UI| G[Streamlit Dashboard];
-```
+1. A nightly job on GitHub Actions downloads the Dow Jones and VIX figures.
+2. It builds the simulated headlines and gives each one a sentiment score with FinBERT.
+3. It trains the clustering model and the anomaly model again, and saves the data in a database file.
+4. The Streamlit app reads that file. Gemini only runs when a visitor asks for a debate, an answer or a map.
 
-This project utilizes an industry-standard **Medallion Data Architecture**:
+## Known limits
 
-1. **Bronze Layer (Raw Ingestion):** Ingests real-time Yahoo Finance RSS feeds alongside historical market data (DJIA & VIX) via daily cron jobs.
-2. **Silver Layer (Transformation):** Deploys a **FinBERT NLP** model to score sentiment and utilizes a custom **MapReduce** algorithm to process thousands of financial headlines into clean, filtered themes.
-3. **Gold Layer (Business Ready):** Trains **XGBoost** and **Gaussian Mixture Models (GMM)** offline, exporting `.pkl` artifacts and securely archiving autonomous AI memory logs for the decoupled Streamlit dashboard to consume instantly.
+- The headlines are simulated, as said at the top.
+- The anomaly label is a rule on the Dow and the VIX, and the VIX is also one of the model's two inputs. The model mostly relearns that rule, so we publish no accuracy figure.
+- Training and test days are split at random and not by date.
 
----
+## Run it yourself
 
-## 🗂️ Repository Structure
+    git clone https://github.com/amjad-hanini/Macro-Sentiment-Agentic-Pipeline.git
+    cd Macro-Sentiment-Agentic-Pipeline
+    pip install -r requirements.txt
+    python pipeline.py
+    streamlit run app.py
 
-```text
-Macro-Sentiment-Agentic-Pipeline/
-├── .github/workflows/
-│   └── pipeline.yaml        # Zero-maintenance CI/CD cron job for nightly execution
-├── app.py                   # Streamlit interactive dashboard & UI logic
-├── pipeline.py              # Backend ETL, ML clustering, and LaTeX report generation
-├── champion_model.pkl       # Pre-trained predictive ML model artifact
-├── gmm_model.pkl            # Pre-trained clustering ML model artifact
-├── requirements.txt         # Version-locked Python dependencies
-├── Dockerfile               # Containerization blueprint for cloud deployment
-├── .gitignore               # Security and environment file exclusions
-├── LICENSE                  # MIT License
-└── README.md                # Project documentation and architecture
-```
+`pipeline.py` is needed once. It downloads the market data, builds the headlines and trains the models. With Docker instead:
 
----
+    docker build -t macro-pipeline .
+    docker run -p 8501:8501 macro-pipeline
 
-## 💻 Tech Stack & API Costs
+The AI features need your own free Google Gemini key, which you type into the app's sidebar. No keys are stored in this repository.
 
-| Service / Technology | Role in Architecture | Cost / Limit Profile |
-|----------------------|----------------------|----------------------|
-| **Google Gemini 2.5 Flash** | Multi-Agent Debate, Knowledge Graph, Text-to-SQL | Free Tier (15 RPM) |
-| **HuggingFace FinBERT** | NLP Sentiment Scoring | Local Compute ($0) |
-| **Alpaca Trade API** | Algorithmic Execution Webhook | Paper Trading ($0) |
-| **Scikit-Learn & XGBoost** | Champion Modeling, Gaussian Mixture Models | Local Compute ($0) |
-| **Apache MapReduce Logic** | Big Data Stop-Word Filtering | Local Compute ($0) |
-| **GitHub Actions** | CI/CD Automation & Nightly Cron Jobs | Free Tier |
-| **Streamlit Community** | Live Dashboard Hosting | Free Tier |
+## What would come next
 
----
+- A real news archive in place of the simulated headlines.
+- Training and test days split by date, with a label that isn't built from the inputs.
 
-## 🚀 Quickstart & Development
+## Authors
 
-> **🗝️ Prerequisite: API Keys**
-> To run the interactive AI agents locally or via the web deployment, you will need a free Google Gemini API key. To enable live algorithmic trading, you will need Alpaca Paper Trading keys. Users can securely enter these directly into the application's sidebar UI.
-
-**Option A: Standard Python Run**
-```bash
-# 1. Clone the repository
-git clone [https://github.com/amjad-hanini/Macro-Sentiment-Agentic-Pipeline.git](https://github.com/amjad-hanini/Macro-Sentiment-Agentic-Pipeline.git)
-cd Macro-Sentiment-Agentic-Pipeline
-
-# 2. Install dependencies
-pip install -r requirements.txt
-
-# 3. Run the Backend Data Pipeline (Required for first-time setup)
-# This fetches live RSS news, builds the SQLite database, and trains the ML .pkl models.
-python pipeline.py
-
-# 4. Launch the Streamlit Dashboard
-streamlit run app.py
-```
-
-**Option B: Docker Deployment**
-```bash
-# 1. Build the Docker Image
-docker build -t macro-pipeline .
-
-# 2. Run the Container
-docker run -p 8501:8501 macro-pipeline
-```
-
----
-
-## ☁️ Cloud Deployment & Security
-This project utilizes **Streamlit Secrets** and **GitHub Actions Secrets** to keep API keys completely out of version control, ensuring enterprise-grade security for the open-source repository.
-
-If deploying your own fork on Streamlit Community Cloud, navigate to **Settings > Secrets** and paste your API keys in TOML format:
-
-```toml
-GEMINI_API_KEY="your_google_key"
-ALPACA_API_KEY="your_alpaca_key"
-ALPACA_API_SECRET="your_alpaca_secret"
-```
-
----
-
-## 📈 Roadmap & Future Scaling
-While currently optimized for a standalone cloud environment, the architecture is designed to scale:
-* **Distributed Computing:** Migrate the custom MapReduce text-processing logic to **Apache PySpark** for multi-node cluster processing.
-* **Alternative Data:** Integrate live SEC Edgar filings and Twitter/X firehose APIs for deeper sentiment granularity.
-
----
-
-## 📝 License & Citation
-MIT License - see [LICENSE](LICENSE) for details.
+- **Amjad Hanini**, [@amjad-hanini](https://github.com/amjad-hanini)
+- **Brandon DaSilva**, [@BDaSilva03](https://github.com/BDaSilva03)
+- **Anushree Khopkar**, [@Anushree-Khopkar](https://github.com/Anushree-Khopkar)
 
 If you use this work in academic research, please cite:
-```text
-@misc{hanini2026macrosentiment,
-   title={Autonomous Macro-Sentiment Agentic Pipeline},
-   author={Hanini, Amjad and DaSilva, Brandon and Khopkar, Anushree},
-   year={2026},
-   note={Available at: [https://github.com/amjad-hanini/Macro-Sentiment-Agentic-Pipeline](https://github.com/amjad-hanini/Macro-Sentiment-Agentic-Pipeline)}
-}
-```
 
-## 👨‍💻 Authors
-**Amjad Hanini** | GitHub: [@amjad-hanini](https://github.com/amjad-hanini)
-**Brandon DaSilva** | GitHub: [@BDaSilva03](https://github.com/BDaSilva03)    
-**Anushree Khopkar** | GitHub: [@Anushree-Khopkar](https://github.com/Anushree-Khopkar)
+    @misc{hanini2026macrosentiment,
+      title={Autonomous Macro-Sentiment Agentic Pipeline},
+      author={Hanini, Amjad and DaSilva, Brandon and Khopkar, Anushree},
+      year={2026},
+      note={Available at: https://github.com/amjad-hanini/Macro-Sentiment-Agentic-Pipeline}
+    }
+
+[MIT License](LICENSE)
